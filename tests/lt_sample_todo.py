@@ -1,11 +1,12 @@
 import os
 import unittest
 import sys
+import time
 from selenium import webdriver
 from selenium.webdriver.common.by import By
-from unittest import TestLoader, TestSuite
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 import HtmlTestRunner
-import time
 
 # Username and AccessKey available at https://accounts.lambdatest.com/detail/profile
 username = os.environ.get("LT_USERNAME")
@@ -14,6 +15,9 @@ access_key = os.environ.get("LT_ACCESS_KEY")
 # Get the Present Working Directory since that is the place where the report
 # would be stored
 current_directory = os.getcwd()
+
+# Pause (in seconds) between steps so the run is easy to follow in the video
+STEP_DELAY = 2
 
 class HyperTestPyUnitTest(unittest.TestCase):
     # Generate capabilites from here: https://www.lambdatest.com/capabilities-generator/
@@ -42,33 +46,40 @@ class HyperTestPyUnitTest(unittest.TestCase):
     def test_unit_user_should_able_to_add_item(self):
         driver = self.driver
 
+        wait = WebDriverWait(driver, 20)
+        item_text = "Yey, Let's add it to list"
+
         # Url
-        driver.get("https://ltqa-frontend.lambdatestinternal.com/sample-todo-app/")
+        driver.get("https://www.testmuai.com/selenium-playground/todo-app/")
 
-        # Click on check box
-        check_box_one = driver.find_element(By.NAME, "li1")
-        check_box_one.click()
-        time.sleep(5)
+        # The page is server-rendered, so elements are visible before React has
+        # attached its event handlers. Clicks made before that are lost.
+        wait.until(lambda d: d.execute_script(
+            "const e = document.querySelector(arguments[0]);"
+            "return !!e && Object.keys(e).some(k => k.startsWith('__reactProps'));",
+            "#addbutton"))
+        time.sleep(STEP_DELAY)
 
-        # Click on check box
-        check_box_two = driver.find_element(By.NAME, "li2")
-        check_box_two.click()
-        time.sleep(5)
+        # Click on the first two check boxes and verify they are selected
+        for name in ("li1", "li2"):
+            wait.until(EC.element_to_be_clickable((By.NAME, name))).click()
+            wait.until(EC.element_located_to_be_selected((By.NAME, name)))
+            time.sleep(STEP_DELAY)
 
         # Enter item in textfield
-        textfield = driver.find_element(By.ID, "sampletodotext")
-        textfield.send_keys("Yey, Let's add it to list")
-        time.sleep(5)
+        textfield = wait.until(EC.element_to_be_clickable((By.ID, "sampletodotext")))
+        textfield.send_keys(item_text)
+        time.sleep(STEP_DELAY)
 
         # Click on add button
-        add_button = driver.find_element(By.ID, "addbutton")
-        add_button.click()
-        time.sleep(3)
+        wait.until(EC.element_to_be_clickable((By.ID, "addbutton"))).click()
+        time.sleep(STEP_DELAY)
 
-        # Verified added item
-        added_item = driver.find_element(By.XPATH, "//li//span[contains(text(),\"Yey, Let's add it to list\")]").text
-        time.sleep(3)
-        print (added_item)
+        # Verify the added item
+        added_item = wait.until(EC.visibility_of_element_located(
+            (By.XPATH, "//li//span[contains(text(),\"{}\")]".format(item_text)))).text
+        self.assertEqual(added_item, item_text)
+        print(added_item)
 
 if __name__ == '__main__':
     unittest.main(testRunner=HtmlTestRunner.HTMLTestRunner(output='example_1'))

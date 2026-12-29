@@ -4,7 +4,12 @@ testSuiteTimeout: 150
 testSuiteStep: 150
 
 runson: ${matrix.os}
-retryOnFailure: false
+
+runtime:
+  - language: python
+    version: "3.11"
+
+retryOnFailure: true
 autosplit: true
 maxRetries: 1
 parallelism: 1
@@ -22,9 +27,7 @@ cacheDirectories:
   - CacheDir
 
 pre:
-  - pip3 install -r requirements.txt --cache-dir CacheDir
-post:
-  - cat yaml/pyunit_hyperexecute_hybrid_sample.yaml
+  - python -m pip install -r requirements.txt --cache-dir CacheDir
 
 mergeArtifacts: true
 
@@ -44,6 +47,6 @@ testDiscovery:
   mode: remote
   command: grep -nri 'HyperTestPyUnit' tests -ir --include=\*.py | sed 's/:.*//'
 
-testRunnerCommand: python3 $test
+testRunnerCommand: python $test
 
 jobLabel: [selenium-pyunit, hybrid]

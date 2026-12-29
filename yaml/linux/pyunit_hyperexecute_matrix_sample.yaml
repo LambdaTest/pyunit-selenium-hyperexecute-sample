@@ -8,6 +8,11 @@ matrix:
   files: ["tests/lt_sample_todo.py", "tests/lt_selenium_playground.py"]
 
 runson: linux
+
+runtime:
+  - language: python
+    version: "3.11"
+
 retryOnFailure: true
 
 maxRetries: 1
@@ -20,9 +25,7 @@ cacheKey: '{{ checksum "requirements.txt" }}'
 cacheDirectories:
   - CacheDir
 pre:
-  - pip3 install -r requirements.txt --cache-dir CacheDir
-post:
-  - cat yaml/linux/pyunit_hyperexecute_matrix_sample.yaml
+  - python3 -m pip install -r requirements.txt --cache-dir CacheDir
 
 mergeArtifacts: true
 

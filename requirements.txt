@@ -1,5 +1,4 @@
-selenium>=4.27.0
-ConfigParser
-flake8
-autopep8
-html-testRunner
+selenium==4.55.0
+flake8==7.5.0
+autopep8==2.4.0
+html-testRunner==1.2.1

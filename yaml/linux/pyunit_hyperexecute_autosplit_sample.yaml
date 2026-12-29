@@ -6,6 +6,10 @@ testSuiteStep: 90
 
 runson: linux
 
+runtime:
+  - language: python
+    version: "3.11"
+
 autosplit: true
 retryOnFailure: true
 
@@ -20,9 +24,7 @@ cacheKey: '{{ checksum "requirements.txt" }}'
 cacheDirectories:
   - CacheDir
 pre:
-  - pip3 install -r requirements.txt --cache-dir CacheDir
-post:
-  - cat yaml/linux/pyunit_hyperexecute_autosplit_sample.yaml
+  - python3 -m pip install -r requirements.txt --cache-dir CacheDir
 
 mergeArtifacts: true
 
