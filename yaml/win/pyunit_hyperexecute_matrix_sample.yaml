@@ -8,6 +8,11 @@ matrix:
   files: ["tests/lt_sample_todo.py", "tests/lt_selenium_playground.py"]
 
 runson: win
+
+runtime:
+  language: python
+  version: "3.11"
+
 retryOnFailure: true
 
 maxRetries: 1
@@ -20,9 +25,7 @@ cacheKey: '{{ checksum "requirements.txt" }}'
 cacheDirectories:
   - CacheDir
 pre:
-  - pip3 install -r requirements.txt --cache-dir CacheDir
-post:
-  - cat yaml/win/pyunit_hyperexecute_matrix_sample.yaml
+  - python -m pip install -r requirements.txt --cache-dir CacheDir
 
 mergeArtifacts: true
 
@@ -38,6 +41,6 @@ partialReports:
     frameworkName: extent
 
 testSuites:
-  - python3 $files
+  - python $files
 
 jobLabel: [selenium-pyunit, win, matrix]
