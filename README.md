@@ -17,7 +17,7 @@ With TestMu AI (Formerly LambdaTest), you can run PyUnit Selenium tests at scale
 
 ### Prerequisites
 
-- Python 3 and pip (latest stable). Download the HyperExecute CLI for your OS from https://downloads.lambdatest.com/hyperexecute/
+- Python 3.10 or later and pip. Download the HyperExecute CLI for your OS from https://downloads.lambdatest.com/hyperexecute/
 - A TestMu AI (Formerly LambdaTest) account with your username and access key
 
 ### Setup

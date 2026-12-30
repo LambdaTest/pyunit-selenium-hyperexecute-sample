@@ -6,8 +6,8 @@ testSuiteStep: 150
 runson: ${matrix.os}
 
 runtime:
-  - language: python
-    version: "3.11"
+  language: python
+  version: "3.11"
 
 retryOnFailure: true
 autosplit: true

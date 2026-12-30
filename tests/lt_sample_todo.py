@@ -1,6 +1,5 @@
 import os
 import unittest
-import sys
 import time
 from selenium import webdriver
 from selenium.webdriver.common.by import By
@@ -16,8 +15,8 @@ access_key = os.environ.get("LT_ACCESS_KEY")
 # would be stored
 current_directory = os.getcwd()
 
-# Pause (in seconds) between steps so the run is easy to follow in the video
-STEP_DELAY = 2
+# Optional pause (in seconds) between steps, e.g. STEP_DELAY=2 to make the video easier to follow
+STEP_DELAY = float(os.environ.get("STEP_DELAY", 0))
 
 class HyperTestPyUnitTest(unittest.TestCase):
     # Generate capabilites from here: https://www.lambdatest.com/capabilities-generator/
@@ -52,19 +51,25 @@ class HyperTestPyUnitTest(unittest.TestCase):
         # Url
         driver.get("https://www.testmuai.com/selenium-playground/todo-app/")
 
-        # The page is server-rendered, so elements are visible before React has
-        # attached its event handlers. Clicks made before that are lost.
-        wait.until(lambda d: d.execute_script(
-            "const e = document.querySelector(arguments[0]);"
-            "return !!e && Object.keys(e).some(k => k.startsWith('__reactProps'));",
-            "#addbutton"))
-        time.sleep(STEP_DELAY)
+        # Click on the first two check boxes and verify they are selected.
+        # The page is server-rendered, so it is visible before it reacts to clicks.
+        # The counter only changes once the app is ready, so click until it does.
+        def check_item(name, expected_count):
+            def counted(d):
+                counter = d.find_element(By.XPATH, "//p[contains(., 'tasks remaining')]")
+                return expected_count in counter.text
 
-        # Click on the first two check boxes and verify they are selected
-        for name in ("li1", "li2"):
-            wait.until(EC.element_to_be_clickable((By.NAME, name))).click()
+            def click_until_counted(d):
+                if not counted(d):
+                    d.find_element(By.NAME, name).click()
+                return counted(d)
+
+            wait.until(click_until_counted, "To-do app did not become interactive")
             wait.until(EC.element_located_to_be_selected((By.NAME, name)))
             time.sleep(STEP_DELAY)
+
+        check_item("li1", "4 of 5")
+        check_item("li2", "3 of 5")
 
         # Enter item in textfield
         textfield = wait.until(EC.element_to_be_clickable((By.ID, "sampletodotext")))

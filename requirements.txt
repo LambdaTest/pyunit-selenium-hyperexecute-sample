@@ -1,4 +1,2 @@
 selenium==4.55.0
-flake8==7.5.0
-autopep8==2.4.0
 html-testRunner==1.2.1

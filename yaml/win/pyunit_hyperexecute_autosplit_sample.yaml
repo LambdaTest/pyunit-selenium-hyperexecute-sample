@@ -7,8 +7,8 @@ testSuiteStep: 90
 runson: win
 
 runtime:
-  - language: python
-    version: "3.11"
+  language: python
+  version: "3.11"
 
 autosplit: true
 retryOnFailure: true

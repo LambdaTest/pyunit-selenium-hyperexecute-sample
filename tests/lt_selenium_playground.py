@@ -1,13 +1,11 @@
 import os
 import unittest
-import sys
 import time
 from selenium import webdriver
 from selenium.webdriver.common.by import By
-from selenium.webdriver.common.action_chains import ActionChains
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.common.exceptions import StaleElementReferenceException
+from selenium.common.exceptions import StaleElementReferenceException, TimeoutException
 from selenium.webdriver.support.ui import Select
 import HtmlTestRunner
 
@@ -15,7 +13,8 @@ import HtmlTestRunner
 username = os.environ.get("LT_USERNAME")
 access_key = os.environ.get("LT_ACCESS_KEY")
 
-STEP_DELAY = 2
+# Optional pause (in seconds) between steps, e.g. STEP_DELAY=2 to make the video easier to follow
+STEP_DELAY = float(os.environ.get("STEP_DELAY", 0))
 
 class HyperTestPyUnitDocTest(unittest.TestCase):
     # Generate capabilites from here: https://www.lambdatest.com/capabilities-generator/
@@ -45,27 +44,7 @@ class HyperTestPyUnitDocTest(unittest.TestCase):
             ignored_exceptions=(StaleElementReferenceException,))
         return wait.until(lambda d: d.find_element(*locator))
 
-    def test_input_forms(self):
-        driver = self.driver
-
-        # Navigate directly to the Input Form page instead of clicking the link
-        # on the selenium-playground home page. The home page re-renders while
-        # loading, which makes the link go stale between find and click.
-        driver.get('https://www.testmuai.com/selenium-playground/input-form-demo/')
-
-        # The page is server-rendered, so the form is visible before React has
-        # attached its submit handler. Submitting before that reloads the page.
-        WebDriverWait(driver, 20).until(lambda d: d.execute_script(
-            "const e = document.querySelector(arguments[0]);"
-            "return !!e && Object.keys(e).some(k => k.startsWith('__reactProps'));",
-            "#seleniumform"))
-        time.sleep(STEP_DELAY)
-
-        URL = driver.current_url
-        # Assert if required
-        print("Current URL " + URL)
-        print()
-
+    def fill_and_submit_form(self):
         self.wait_for_element((By.XPATH, "//input[@id='name']")).send_keys("Testing")
         self.wait_for_element((By.XPATH, "//input[@id='inputEmail4']")).send_keys("testing@testing.com")
         self.wait_for_element((By.XPATH, "//input[@id='inputPassword4']")).send_keys("password")
@@ -87,9 +66,32 @@ class HyperTestPyUnitDocTest(unittest.TestCase):
         self.wait_for_element((By.CSS_SELECTOR, "#seleniumform > div.text-right.mt-20 > button")).click()
         time.sleep(STEP_DELAY)
 
-        # The success message is hidden until the form is submitted
-        message = WebDriverWait(driver, 20).until(
-            EC.visibility_of_element_located((By.CSS_SELECTOR, ".success-msg"))).text
+    def test_input_forms(self):
+        driver = self.driver
+
+        # Navigate directly to the Input Form page instead of clicking the link
+        # on the selenium-playground home page. The home page re-renders while
+        # loading, which makes the link go stale between find and click.
+        driver.get('https://www.testmuai.com/selenium-playground/input-form-demo/')
+
+        URL = driver.current_url
+        # Assert if required
+        print("Current URL " + URL)
+        print()
+
+        # The page is server-rendered: submitting before it is ready reloads it and
+        # clears the form instead of showing the success message, so try again.
+        for attempt in range(3):
+            self.fill_and_submit_form()
+            try:
+                # The success message is hidden until the form is submitted
+                message = WebDriverWait(driver, 10).until(
+                    EC.visibility_of_element_located((By.CSS_SELECTOR, ".success-msg"))).text
+                break
+            except TimeoutException:
+                print("Success message not shown, attempt {}".format(attempt + 1))
+        else:
+            self.fail("The form was not submitted")
         self.assertIn("Thanks for contacting us, we will get back to you shortly", message)
 
         print("Input Form Demo complete")

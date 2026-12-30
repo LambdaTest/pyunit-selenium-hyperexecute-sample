@@ -10,8 +10,8 @@ matrix:
 runson: mac
 
 runtime:
-  - language: python
-    version: "3.11"
+  language: python
+  version: "3.11"
 
 retryOnFailure: true
 
